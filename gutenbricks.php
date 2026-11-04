@@ -25,7 +25,7 @@ if (!defined('WPINC')) {
   die;
 }
 
-define('GUTENBRICKS_VERSION', '1.1.26.1');
+define('GUTENBRICKS_VERSION', '1.1.26.1-mzn.1');
 define('GUTENBRICKS_PLUGIN_NAME', 'gutenbricks');
 define('GUTENBRICKS_PLUGIN_FILE', __FILE__);
 define('GUTENBRICKS_PLUGIN_URL', plugin_dir_url(__FILE__));
