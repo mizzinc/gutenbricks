@@ -137,6 +137,40 @@ fix to the 1.1.26.x line — would need to check their changelog manually going 
 
 ---
 
+## 7. Quill modal escaping quotes in rich-text fields
+
+**File:** `admin/dist/editor.js`, Quill modal component (`Eq`), Save handler
+
+**Bug:** the modal's Save handler ran the HTML through jsesc before storing it:
+
+```js
+// before
+w=()=>{const C=xq(v,{quotes:"double",escapeEverything:!1,minimal:!0});t(C),y()}
+
+// after
+w=()=>{t(v),y()}
+```
+
+Every `"` became `\"`, so links were stored as `href=\"https://…\"` and rendered as
+`https://…/%22` in the editor canvas and on the frontend. Each further Save escaped the
+already-escaped value again, stacking backslashes (and Quill re-encoding the stray quotes
+as `&quot;`, e.g. `href="\\&quot;https://…\\&quot;"`). Found on arcvets.co.nz in a
+repeater rich-text field (`bt-list` → `text`).
+
+**Fix:** store the Quill HTML unchanged.
+
+**Existing content** saved before this patch keeps the escaping. Cleaned with a
+`wp_insert_post_data` filter in the site's child theme that unescapes GutenBricks block
+attributes and strips `\`, `"`, `&quot;`, `%22`, `%5C` from link hrefs on save; affected
+pages just need re-saving. Keep that filter in place: if a vendor update overwrites this
+patch, it limits the damage.
+
+**Gotcha:** the sidebar meta panel (`Eh`) caches field values in local state and never
+refreshes them. Changing block attributes outside the panel (e.g. from the console) and
+then editing in the panel writes the stale copy back. Save and reload in between.
+
+---
+
 ## Testing performed
 
 - WP 7.1 + Bricks 2.3.6 + patched build — editor canvas renders correctly, CSS lands
